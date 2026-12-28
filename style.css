@@ -355,3 +355,12 @@ html.product-viewer-open{overflow:hidden;scrollbar-gutter:auto}
 }
 
 .review-avatar-init{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#e8dfd0;color:#3a1e17;font-size:13px;font-weight:600;letter-spacing:.02em;flex-shrink:0}
+
+/* Portfolio demo: local previews and keyboard-accessible focus. */
+#content:focus,#detail-name:focus{outline:none}
+.demo-note,.review-demo-label{font-size:14px;color:var(--muted);line-height:1.55}
+.order-form .demo-preview{width:100%;min-width:0;resize:vertical;min-height:130px;white-space:pre-wrap}
+.demo-copy{align-self:start;justify-self:start;padding:0;background:transparent;color:inherit;text-align:left;font-size:15px;cursor:pointer}
+@media(max-width:700px){.review-demo-label{font-size:13px}.order-form .demo-preview{font-size:15px}}
+
+html:not(.keyboard-nav) .gallery button:focus,html:not(.keyboard-nav) .lightbox button:focus,html:not(.keyboard-nav) .product-picture:focus{outline:none;box-shadow:none}

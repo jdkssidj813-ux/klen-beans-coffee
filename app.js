@@ -34,7 +34,6 @@ const priceRange=price=>{if(typeof price==='number')return [price,price];const n
 const formatNum=n=>n.toLocaleString('ru-RU');
 const money=price=>{const [min,max]=priceRange(price);return min===max?formatNum(min)+' ₽':formatNum(min)+'–'+formatNum(max)+' ₽'};
 const lineMoney=(min,max)=>min===max?formatNum(min)+' ₽':formatNum(min)+'–'+formatNum(max)+' ₽';const uncertainVolume=item=>item.volumes.length>1&&typeof item.price==='number';const displayedPrice=item=>(uncertainVolume(item)?'от ':'')+money(item.price);
-const contactURL=text=>'https://t.me/klenbeans_coffee?text='+encodeURIComponent(text);
 const nav=q('.mobile-nav'), menuToggle=q('.mobile-toggle'), dialog=q('#lightbox'), photo=q('img',dialog),caption=q('figcaption',dialog);
 let category='all', lastPage=null, galleryList=photos, imageIndex=0, previousFocus=null, cart=[], toastTimer;
 const ingredientRequests={
@@ -122,7 +121,18 @@ function renderMenu(){
 }
 for(const [id,label] of categories){const b=element('button','filter',label);b.type='button';b.dataset.category=id;b.setAttribute('aria-pressed',String(id==='all'));b.addEventListener('click',()=>setCategory(id));q('#filters').append(b)}
 q('#menu-search').addEventListener('input',renderMenu);
-function openContact(formType,text){const handoff=q('#'+formType+'-handoff');q('#'+formType+'-message').textContent='Если чат не открылся, позвоните в кофейню. '+(formType==='booking'?'Столик будет подтверждён сотрудником.':'Заказ и стоимость подтвердит сотрудник.');handoff.hidden=false;window.open(contactURL(text),'_blank','noopener,noreferrer')}
+function openContact(formType,text){
+ const handoff=q('#'+formType+'-handoff');
+ q('#'+formType+'-message').textContent='Демо-заявка готова. Она осталась в браузере — ничего не отправлено.';
+ q('#'+formType+'-preview').value=text;
+ q('[data-copy-preview="'+formType+'"]').textContent='Скопировать заявку';
+ handoff.hidden=false;
+}
+qa('[data-copy-preview]').forEach(button=>button.addEventListener('click',async()=>{
+ const preview=q('#'+button.dataset.copyPreview+'-preview');
+ try {if(!navigator.clipboard)throw new Error('Clipboard unavailable');await navigator.clipboard.writeText(preview.value);button.textContent='Скопировано'}
+ catch {preview.focus();preview.select();button.textContent='Текст выделен — скопируйте его'}
+}));
 
 function moscowNow(){
   const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
@@ -131,9 +141,12 @@ function moscowNow(){
 function syncVisitDate(mode,initialize=false){
   const date=q('#'+mode+'-date'),time=q('#'+mode+'-time'),now=moscowNow();
   date.min=now.date;if(initialize&&!date.value)date.value=now.date;
-  if(date.value===now.date)time.min=now.time;else time.removeAttribute('min');
+  const day=date.value?new Date(date.value+'T12:00:00Z').getUTCDay():1;
+  const opens=day===0||day===6?'10:00':'09:00',closes='20:00';
+  const earliest=date.value===now.date&&now.time>opens?now.time:opens;
+  time.min=earliest<=closes?earliest:opens;time.max=closes;
   date.setCustomValidity(date.value&&date.value<now.date?'Выберите сегодняшнюю или будущую дату.':'');
-  time.setCustomValidity(date.value===now.date&&time.value&&time.value<now.time?'Выберите время не раньше текущего по Москве.':'');
+  time.setCustomValidity(date.value===now.date&&now.time>closes?'На сегодня время визита закончилось. Выберите другой день.':time.value&&(time.value<earliest||time.value>closes)?'Выберите время визита с '+opens+' до '+closes+' по Москве.':'');
 }
 for(const mode of ['order','booking']){
   syncVisitDate(mode,true);
@@ -293,7 +306,7 @@ customForm.addEventListener('submit',e=>{e.preventDefault();const st=customState
 });
 
 function setIntent(intent){const selected=intent==='booking'?'booking':'order';for(const panel of qa('[data-intent-panel]'))panel.hidden=panel.dataset.intentPanel!==selected;for(const link of qa('[data-intent]')){if(link.dataset.intent===selected)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current')}}
-function route(preserveMenu=false){if(location.hash==='#content'){q('#content').focus();return}
+function route(preserveMenu=false){if(location.hash==='#content'){q('#content').focus({preventScroll:true});return}
  const [,raw,section]=location.hash.replace(/^#/,'').split('/');const product=raw==='product'?itemById.get(section):null;const page=product?'product':['home','menu','visit'].includes(raw)?raw:raw==='product'?'menu':'home';
  const previous=lastPage,routeState=history.state||{};const restore=previous==='product'?routeState.mbReturn:null;
  if(dialog.open){previousFocus=null;dialog.close()}closeNav();
