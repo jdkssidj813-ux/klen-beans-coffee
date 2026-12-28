@@ -366,3 +366,6 @@ html.product-viewer-open{overflow:hidden;scrollbar-gutter:auto}
 @media(max-width:700px){.review-demo-label{font-size:13px}.order-form .demo-preview{font-size:15px}}
 
 html:not(.keyboard-nav) .gallery button:focus,html:not(.keyboard-nav) .lightbox button:focus,html:not(.keyboard-nav) .product-picture:focus{outline:none;box-shadow:none}
+
+/* V21: original Klen Beans botanical mark, paired with the existing editorial wordmark. */
+.brand{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;width:max-content;max-width:100%}.brand .brand-mark{display:block;width:34px;height:34px;object-fit:contain;flex:0 0 auto}.brand .brand-wordmark{display:flex;flex-direction:column;align-items:center;gap:0;white-space:nowrap}.footer-inner .brand{align-items:center;justify-self:start}.footer-inner .brand .brand-mark{width:36px;height:36px}.footer-inner .brand-wordmark{align-items:flex-start}@media(max-width:700px){.brand{gap:8px}.brand .brand-mark{width:27px;height:27px}.footer-inner .brand .brand-mark{width:32px;height:32px}}@media(max-width:360px){.brand{gap:6px}.brand .brand-mark{width:24px;height:24px}}
